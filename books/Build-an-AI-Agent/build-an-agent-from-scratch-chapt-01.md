@@ -15,6 +15,7 @@
 - CrewAI
 - AutoGen
 - OpenAI Agents
+- Haystack
 
 ### Landscape of AI agents
 
@@ -51,13 +52,13 @@ HOW THE AGENT LOOP WORKS
 
 The process follows a continuous loop:
 
-1.The LLM evaluates the current context
-2.The LLM evaluates the current context
-3.The tool's results are added back to the LLM's context
-4.The LLM decides whether to continue or stop
-
+1.The LLM evaluates the current context  
+2.The LLM evaluates the current context  
+3.The tool's results are added back to the LLM's context  
+4.The LLM decides whether to continue or stop  
+  
 This iterative process of reasoning, acting, and observing enables the agent to handle tasks
-of unpredictable complexity.
+of unpredictable complexity.  
 
 
 ### Workflow: Developer-defined flow
@@ -99,11 +100,11 @@ In practice, the most effective architectures often combine both workflows and a
 A common pattern is to design an overall workflow with well-defined stages, but implement
 one or more of those stages as an agent. Consider a document processing pipeline:
 
-1.**Document intake** (workflow): Validate format, extract metadata
-2.**Content analysis** (agent): Research context, gather related information, synthesize findings
-3.**Quality review** (workflow): Check against compliance rules, format output
-4.**Delivery** (workflow): Route to the appropriate destination
-
+1.**Document intake** (workflow): Validate format, extract metadata  
+2.**Content analysis** (agent): Research context, gather related information, synthesize findings  
+3.**Quality review** (workflow): Check against compliance rules, format output  
+4.**Delivery** (workflow): Route to the appropriate destination  
+  
 The architectural choice isn't "workflow or agent" but rather "where in this system does
 agent behavior provide enough value to justify its costs?"
 
@@ -171,7 +172,7 @@ its tasks at the right time and in the right form
 - Bigger context is not always better
 - Context Rot
   - Model performance degrades as context length increases
-  - "Lost in the Middle" effect is particularly well documented
+  - The "Lost in the Middle" effect is particularly well documented
 - Importance of **highly relevant information**
 
 ### Five context engineering strategies
