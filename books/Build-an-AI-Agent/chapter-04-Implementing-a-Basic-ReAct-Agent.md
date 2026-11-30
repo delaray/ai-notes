@@ -1,5 +1,5 @@
 
-## Chapter 4: Implementing a basic ReAct agent
+## Chapter 4: Implementing a Basic ReAct agent
 
 
 ### This chapter covers
@@ -72,6 +72,10 @@ result = await agent.run("What is 1234 * 5678?")
 
 
 **THE EXECUTIONCONTEXT-CENTERED DESIGN**
+  
+
+![Execution Context-Centered Design](images/baafs-Chpt04-01-Information-Flow.png)
+    
 
 ExecutionContext serves as the central storage where all information converges. When
 the agent needs to call the LLM, it extracts relevant information from Execution­
