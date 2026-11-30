@@ -7,8 +7,11 @@
 - Tool calling and execution
 - Building and integrating custom tools
 - MCP for tool standardization
+  
 
-
+![Tool Use Ocerview](images/baafs-Chpt03-01-Tool-Use.png)
+  
+  
 ### LLM Tools
 
 - Temporal limitations
@@ -43,8 +46,11 @@
   Step 5: Feeding results back to the LLM
   Finally, we feed the tool result back into the LLM by appending a new message
   to the conversation with a role of "tool" and including the output in the content.
-
-
+  
+  
+![How Tool Use Works)[images/baafs-Chpt03-02-How-Tool-Use-Works.png)
+  
+  
 #### How an LLM chooses tools
 
 - During training, LLMs are exposed to datasets containing tool definitions paired
@@ -109,7 +115,10 @@
 
 
 ### MCP: Standardizing tools
-
+  
+![MCP Overview](images/baafs-Chpt03-03-MCP-Overview.png)
+  
+  
 #### The core of MCP: Server–client architecture
 - **Host**
   The host is the application that interacts with users and makes decisions
@@ -121,6 +130,9 @@
   Responds to two types of requests
   - “What tools do you have?”
   - “Execute this tool with these arguments”
+  
+![MCP Architecture](images/baafs-Chpt03-04-MCP-Architecture.png)
+  
   
 #### MCP’s scope beyond tools
   
@@ -154,13 +166,18 @@ MCP defines three types of capabilities that servers can provide:
   - tavily_crawl: Crawls websites and extracts structured data
   - tavily_map: Generates site maps
   
+![MCP Inspector](images/baafs-Chpt03-05-MCP-Inspector.png)
+  
+  
 #### Understanding the MCP client
+
 - Connecting to an MCP server
   uv add mcp
 - Converting MCP tools for LLM use
 
 
 #### Hands-on: Implementing an MCP server
+
 - building an MCP server is surprisingly simple
   - Use the FastMCP library
   - Convert an existing function to an MCP-compatible tool

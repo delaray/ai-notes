@@ -157,7 +157,7 @@ Definitions
 
 - Context is a broader concept that encompasses all the information an LLM references
   - The system prompt
-  - User messages
+  - User messages<
   - Previous conversation history
   - Tool execution results
   - Retrieved documents
