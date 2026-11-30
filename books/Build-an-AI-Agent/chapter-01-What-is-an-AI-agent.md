@@ -57,7 +57,7 @@ The process follows a continuous loop:
 3.The tool's results are added back to the LLM's context  
 4.The LLM decides whether to continue or stop  
 
-![Agent Decision Loop](images/BAAFS-Chpt01-01-Agent-Decision-Loop.png)
+![Agent Decision Loop](images/baafs-Chpt01-01-Agent-Decision-Loop.png)
   
 This iterative process of reasoning, acting, and observing enables the agent to handle tasks
 of unpredictable complexity.  
@@ -164,7 +164,7 @@ Definitions
   
 In this sense **prompts** are just one component of **context**.
 
-![Agent Context Window example](images/BAAFS-Chpt01-02-Context-Window.png)
+![Agent Context Window example](images/baafs-Chpt01-02-Context-Window.png)
 
 Agent failure reasons
 - Insufficient model intelligence
