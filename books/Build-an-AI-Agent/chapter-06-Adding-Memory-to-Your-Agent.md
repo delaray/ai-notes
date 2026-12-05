@@ -49,11 +49,12 @@ CHALLENGE 1: CONTEXT EXPLOSION
 CHALLENGE 2: LACK OF CONVERSATION CONTINUITY
 - Need to implenet a **Session** to maintain continuity between calls to run()
 
-
+![Session Continuity](images/baafs-Chpt06-01-With-and-Without-a-Session.png)
 
 
 CHALLENGE 3: LACK OF PERSISTENT KNOWLEDGE
 
+![Persistent Knowledge](images/baafs-Chpt06-02-Long-Term-Memory.png)
   
 #### Context Engineering and Memory
 
@@ -260,11 +261,14 @@ USING METADATA
 
 #### Implementing TaskMemoryManager 
 
-MEMORY EXTRACTION METHODS
-DUPLICATE CHECK METHOD
-SAVE METHOD
-SEARCH METHOD
-INTEGRATING MEMORYMANAGER INTO THE AGENT
+![TaskMemoryManager](images/baafs-Chpt06-04-TaskMemoryManager-Class-Methods.png)
+
+  
+- MEMORY EXTRACTION METHODS
+- DUPLICATE CHECK METHOD
+- SAVE METHOD
+- SEARCH METHOD
+- INTEGRATING MEMORYMANAGER INTO THE AGENT
 
 
 #### Retrieving Memories
