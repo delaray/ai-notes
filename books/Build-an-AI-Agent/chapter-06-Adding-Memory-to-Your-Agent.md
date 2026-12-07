@@ -17,7 +17,6 @@ This chapter addresses memory in three use patterns:
 - **Session**and **SessionManager** classes
 - **long-term memory system**
 
-![With and Without a Session](images/BAAFS-Chpt06-01-With-and-Without-a-Session.png)
 
 ### The Anatomy of Agent Memory
 
@@ -39,7 +38,7 @@ First three concepts that form the foundation of Agent memory
 - **Short-term memory** stores the work done within a single session
 - **Long-term memory** is information that persists after sessions end
 
-![Long-Term Memory](images/BAAFS-Chpt06-02-Long-Term-Memory.png)
+![Long-Term Memory](images/baafs-Chpt06-02-Long-Term-Memory.png)
 
   
 CHALLENGE 1: CONTEXT EXPLOSION
@@ -54,7 +53,6 @@ CHALLENGE 2: LACK OF CONVERSATION CONTINUITY
 
 CHALLENGE 3: LACK OF PERSISTENT KNOWLEDGE
 
-![Persistent Knowledge](images/baafs-Chpt06-02-Long-Term-Memory.png)
   
 #### Context Engineering and Memory
 
@@ -205,7 +203,7 @@ COMPACTION VS. SUMMARIZATION
 
 #### Hierarchical Context Management
 
-![Hierarchical Context Management](images/BAAFS-Chpt06-03-Context-Management-Strategy.png)
+![Hierarchical Context Management](images/baafs-Chpt06-03-Context-Management-Strategy.png)
 
 
 ### Long-term memory: Accumulating knowledge across sessions

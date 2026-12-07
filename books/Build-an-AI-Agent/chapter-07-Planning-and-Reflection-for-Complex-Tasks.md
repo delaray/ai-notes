@@ -33,8 +33,10 @@
 
 ### Integrating Planning and Reflection
 
-Planning solves mainly “looking ahead” problems
-Reflection solves “looking back” problems.
+- Planning solves mainly “looking ahead” problems
+- Reflection solves “looking back” problems.
+
+![Planning & Reflection Cycle](images/baafs-Chpt07-01-Planning-Reflection-Cycle.png)
 
 ### Summary
 
