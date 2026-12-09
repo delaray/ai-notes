@@ -169,6 +169,241 @@ PROBLEM-SOLVING PROCESS
 WHEN THIS APPROACH IS USEFUL
 
 
+### Workspace: Using filesystems and the CLI
+
+#### The Workspace Concept
+
+	Workspace = Code Execution + File System + CLI 
+
+If a user requests “Find all log files containing the word ‘error’ in this folder,” the
+agent can generate and execute code like the following.
+
+	error_files = []
+	
+	for log_file in glob.glob("**/*.log", recursive=True):
+		with open(log_file, 'r') as f:
+			if 'error' in f.read().lower():
+				error_files.append(log_file)
+				
+	print(f"Found {len(error_files)} files containing 'error': {error_files}")
+
+You could use the CLI to do the same thing more simply:
+
+	grep -r -l "error" --include="*.log" .
+	
+#### Implementing workspace tools
+
+![Workspace Tools](images/baafs-Chpt08-03-Workspace-Tools.png)
+
+We implement bash_tool to execute CLI commands. It calls E2B’s commands.run()
+method and formats the execution results into a readable format. The _format_­
+command_result function separates stdout, stderr, error messages, and exit codes so
+that the LLM can clearly understand the results.
+
+	from e2b_code_interpreter import Sandbox
+	
+	@tool(name="bash_tool", description="Execute bash command in a sandboxed ennvironment.")
+	def bash_tool(context: ExecutionContext, command: str) -> str:
+	"""Execute a bash command in E2B sandbox."""
+	
+	if context.code_env is None:
+		raise RuntimeError("No code execution environment available.")
+	sandbox: Sandbox = context.code_env
+	result = sandbox.commands.run(command)
+	
+	return _format_command_result(result)
+
+IMPLEMENTING UPLOAD_FILE
+
+MODIFYING THE AGENT CLASS
+
+Workspace tools such as bash_tool and upload_file are registered explicitly when the agent needs CLI and file-transfer capabilities just like the execute_python tool.
+
+#### Practical example: Analyzing an Excel file
+
+	from scratch_agents import Agent, LlmClient
+	from scratch_agents.tools.code_execution import bash_tool, upload_file
+	
+	agent = Agent(
+		model=LlmClient(model="gpt-5"),
+		tools=[bash_tool, upload_file],
+		instructions="""You have access to a sandboxed Linux environment.
+			You can upload files, run bash commands, and execute Python code.
+			Use these capabilities to analyze data and solve problems.""",
+			code_execution="e2b"
+			)
+			
+	prompt = f"""The attached spreadsheet contains the sales of menu items
+	for a regional fast-food chain. Which city had the greater total sales:
+	Wharvton or Algrimand?
+	The file is located at: ./gaia_workspace/7cc4acfa-63fd-4acc-a1a1-e8e529e0a97f.xlsx
+	"""
+	
+	result = await agent.run(prompt, verbose=True)
+	print(result.output)
+	
+### Agent Skills
+
+Agents can now write and execute Python code, upload files, and run bash commands,
+but the problem of tool proliferation and context costs mentioned in section 8.1.1
+remains.  
+
+A fundamental question arises: if an agent can use 100 tools, but only needs a small subset, nshould detailed definitions for all 100 tools always be in the prompt?  
+
+To solve this problem, Anthropic introduced **agent skills** in 2025. Agent skills maximizes token efficiency by progressively disclosing tool information and solves tool-portability problems through a folder-based structure.  
+
+#### The Agent Skills Concept
+
+
+FOLDER-BASED STRUCTURE
+In agent skills, each skill is organized as a single folder. Each folder must contain a
+SKILL.md file, which provides the overall description of the skill. If code is required to
+execute the skill, scripts are added within the folder, and their use is documented in
+SKILL.md.
+
+PROVIDING SUMMARIES WITH YAML FRONT MATTER
+Each SKILL.md file begins with YAML front matter (figure 8.6). The skill’s name and
+short description are written here. Only the front matter’s name and description are
+included in the prompt.
+
+![Skills YAML Front Matter](images/baafs-Chpt08-04-Skills-YAML-Front-Matter.png)
+
+
+#### Progressive Tool-information Disclosure
+
+The core mechanism of agent skills is progressively disclosing tool information. This
+allows token use to be divided into three levels.
+
+
+![Three Level Tool Disclosure](images/baafs-Chpt08-05-Three-level-Skill-Description.png)
+
+
+- Level 1: SKILL LIST (hundreds of tokens)
+  Only skill names and one-line descriptions are included in the system prompt.  
+
+- Level 2: SKILL DETAILED DOCUMENTATION (thousands of tokens)
+  When the LLM determines that a specific skill is required, it uses bash_tool to read that
+  skill’s SKILL.md. Then the LLM learns the complete use of that skill. It obtains detailed
+  information, including code examples, option explanations, and caveats. Thousands  of
+  tokens may be added at this stage, but this approach is efficient because only the
+  necessary skills are read.  
+  
+- Level 3: ADDITIONAL DOCUMENTS AND EXECUTION (tens of thousands of tokens)
+  Complex skills can include additional documents or scripts beyond SKILL.md. If SKILL.md
+  states “See ADVANCED.md for advanced usage,” the LLM reads additional documents only 
+  when necessary. Also, the actual work is performed by executing Python
+  scripts included in the skill.  
+
+The core approach of agent skills is that many tokens are used only when tools are truly
+needed and detailed use information is required.  
+
+
+#### Implementation 
+
+Let’s integrate agent skills into our agent framework. Figure 8.8 shows the runtime
+architecture: equipped skills are listed in the agent configuration, while the full skill
+directories live in the agent computer’s filesystem.  
+
+![Agent Skills Implementation](images/baafs-Chpt08-06-Agent-Skills-Implementation.png)
+
+
+SKILLINFO DATA CLASS
+We define a simple data class to hold the core skill information. name and description
+are summary information included in the prompt, and path is the skill folder’s path.
+
+	from dataclasses import dataclass
+	from pathlib import Path
+	
+	@dataclass
+	class SkillInfo:
+	"""Class to hold skill information."""
+		name: str
+		description: str
+		path: Path
+  
+SKILL LOADER  
+We implement functions to parse YAML front matter from SKILL.md files and create
+SkillInfo objects. The parse_frontmatter function extracts the YAML block sur-
+rounded by --- at the beginning of the Markdown file, and the load_skill function
+reads SKILL.md from the skill directory and returns a SkillInfo.  
+  
+SYSTEM-PROMPT GENERATION  
+We implement a function to add the skill list to the system prompt. It includes only
+each skill’s name and description, along with guidance on how to use them.  
+  
+AGENT CLASS INTEGRATION  
+We add a skills_path parameter to the Agent class and upload skill folders when creat-
+ing the sandbox. The skill list is included when generating the system prompt.  
+  
+In the run() method, skill folders are uploaded after the sandbox is created. The
+repository implementation uses discover_skills() to find skill folders and uploads
+their files to the sandbox.  
+
+	async def run(self, user_input: str, ...):
+	if self.code_execution == "e2b" and context.code_env is None:
+		context.code_env = Sandbox.create(timeout=300)
+		
+    # Upload skill folders to sandbox
+	if self.skills_path:
+		self._upload_skills_to_sandbox(context.code_env)
+  
+#### Practical example: PDF Merge Skill
+
+
+	```python
+	from pypdf import PdfWriter, PdfReader
+	
+	writer = PdfWriter()
+	pdf_files = ["file1.pdf", "file2.pdf", "file3.pdf"]
+	
+	for pdf_file in pdf_files:
+		reader = PdfReader(pdf_file)
+		for page in reader.pages:
+			writer.add_page(page)
+			
+	with open("merged.pdf", "wb") as output:
+				writer.write(output)
+	```
+  
+We create an agent by specifying the skill folder path:  
+  
+	from scratch_agents import Agent, LlmClient
+	
+	agent = Agent(
+		model=LlmClient(model="gpt-5"),
+		tools=[],
+		instructions="You have access to a sandboxed Linux environment.",
+		code_execution="e2b",
+		skills_path="./skills"
+	)
+	
+EXECUTION FLOW  
+When a user requests “Merge report_q1.pdf, report_q2.pdf, and report_q3.pdf into
+one,” the agent operates as follows:
+
+1. Determines from the skill list in the system prompt that pdf-merge is appropriate
+2. Executes cat /home/user/skills/pdf-merge/SKILL.md with bash_tool
+3. Reads SKILL.md content and learns pypdf use
+4. Writes and executes pdf-merge code with execute_python
+5. Confirms that the result file merged.pdf is created and responds to the user
+
+Detailed documentation for the pdf-merge skill is read only when that functionality is
+needed. For other requests, the agent determines from the one-line description that
+“this skill isn’t needed now” and moves on.  
+
+#### Hierarchical tool structure
+
+Let’s review what we’ve learned and organize the tool structure we’ve built. Agent tools
+can be divided into three layers.  
+
+LEVEL 1: CORE TOOLS
+	
+LEVEL 2: INSTALLABLE TOOLS (AGENT SKILLS)
+	
+LEVEL 3: GENERATED TOOLS
+
+---
+
 ### Summary
 
 - The predefined-tool approach has three limitations: the agent’s action space 
@@ -208,6 +443,4 @@ WHEN THIS APPROACH IS USEFUL
 - The essence of the hierarchical tool structure is to offload tool definitions
   from the prompt to a workspace. From a context-engineering perspective,
   the workspace is a powerful method for removing tool information and
-  tool-execution results that don’t require LLM judgment from the context.
-
----
+  tool-execution results that don’t require LLM judgment from the conte
