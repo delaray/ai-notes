@@ -19,7 +19,7 @@ logs of tool invocations, token-use statistics, and error reports.
 
 #### Pillars of observability: Metrics, traces, and logs
 
-METRICS
+METRICS  
 **Metrics** are numerical measurements of a system’s or component’s state at a point in time.  
   
 Metrics are particularly useful for dashboards, alerting systems, and perfor-
@@ -33,11 +33,11 @@ mance tracking. Examples include:
 - Context window use
 - LLM call error rate
   
-TRACES
+TRACES  
 **Traces** capture the path a request takes through the system. Because traces
 can become large, they are subdivided into **spans** and **events**
 
-LOGS
+LOGS  
 **Logs** capture information such as authentication failures, service start and
 stop events, error messages from API calls, and tool invocation inputs and 
 outputs.
