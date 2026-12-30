@@ -15,7 +15,7 @@
 
 ![Labels and Selectors 1](images/Advanced-Kubernetes--M1-02-Labels-and-Selectors-1.png)
 
-![Labels and Selectors 2](images/Advanced-Kubernetes--M1-02-labels-and-selectors-2.png)
+![Labels and Selectors 2](images/Advanced-Kubernetes--M1-03-Labels-and-Selectors-2.png)
 
 ### Lab: Using Labels and Selectors in Kubectl
 
