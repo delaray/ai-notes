@@ -6,15 +6,16 @@
 
 ### Full Specialization Resources
 
-![Resource Management](images/advanced-kubernetes--M1-01-resource-management.png)
+
+![Resource Management](images/Advanced-Kubernetes--M1-01-Resource-Management.png)
 
 ### Introduction to the Section
 
 ### Understanding Labels and Selectors
 
-![Labels and Selectors 1](images/advanced-kubernetes--M1-02-labels-and-selectors-1.png)
+![Labels and Selectors 1](images/Advanced-Kubernetes--M1-02-Labels-and-Selectors-1.png)
 
-![Labels and Selectors 2](images/advanced-kubernetes--M1-02-labels-and-selectors-2.png)
+![Labels and Selectors 2](images/Advanced-Kubernetes--M1-02-labels-and-selectors-2.png)
 
 ### Lab: Using Labels and Selectors in Kubectl
 
