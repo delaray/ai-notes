@@ -117,16 +117,12 @@ Example of defining **PersistentVolume** and matching **PersistentVolumeClaim**.
 			name: local-vol-pod
 	spec:
 		containers:
-		  - name: local-vol
-		    image: busybox:1.36.1
-			command: ["sh", "-c", "sleep 3600"]
-			resources:
-			  limits:
-			    memory: "128Mi"
-				cpu: "500m"
-			volumeMounts:
-			  - name: local-volume
-			    mountPath: /mnt/local
+		- name: local-vol
+		  image: busybox:1.36.1
+		  command: ["sh", "-c", "sleep 3600"]
+		  volumeMounts:
+		  - name: local-volume
+		    mountPath: /mnt/local
 	    volumes:
 		  - name: local-volume
 		    persistentVolumeClaim:
